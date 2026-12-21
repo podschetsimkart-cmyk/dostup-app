@@ -58,6 +58,7 @@ Filename: "https://t.me/stich_lab"; Description: "Открыть канал @sti
 
 [Code]
 var
+  QrPanel: TPanel;
   QrImage: TBitmapImage;
   ChannelLabel: TNewStaticText;
   InstallError: String;
@@ -71,26 +72,46 @@ begin
   QrFile := ExpandConstant('{tmp}\qr_stich_lab.bmp');
   QrSize := ScaleX(120);
 
-  QrImage := TBitmapImage.Create(WizardForm.FinishedPage);
-  QrImage.Parent := WizardForm.FinishedPage;
+  // Картинка — неоконный элемент, её перекрывает список галочек; кладём её в панель (окно).
+  QrPanel := TPanel.Create(WizardForm.FinishedPage);
+  QrPanel.Parent := WizardForm.FinishedPage;
+  QrPanel.BevelOuter := bvNone;
+  QrPanel.Color := clWindow;
+  QrPanel.Width := QrSize;
+  QrPanel.Height := QrSize;
+  QrPanel.Left := WizardForm.FinishedLabel.Left;
+  QrPanel.Top := WizardForm.FinishedPage.Height - QrSize - ScaleY(8);
+
+  QrImage := TBitmapImage.Create(QrPanel);
+  QrImage.Parent := QrPanel;
   QrImage.Bitmap.LoadFromFile(QrFile);
   QrImage.Stretch := True;
+  QrImage.Left := 0;
+  QrImage.Top := 0;
   QrImage.Width := QrSize;
   QrImage.Height := QrSize;
-  QrImage.Left := WizardForm.FinishedLabel.Left;
-  QrImage.Top := WizardForm.FinishedPage.Height - QrSize - ScaleY(8);
 
   ChannelLabel := TNewStaticText.Create(WizardForm.FinishedPage);
   ChannelLabel.Parent := WizardForm.FinishedPage;
   ChannelLabel.AutoSize := False;
   ChannelLabel.WordWrap := True;
-  ChannelLabel.Left := QrImage.Left + QrSize + ScaleX(12);
+  ChannelLabel.Left := QrPanel.Left + QrSize + ScaleX(12);
   ChannelLabel.Width := WizardForm.FinishedLabel.Left + WizardForm.FinishedLabel.Width - ChannelLabel.Left;
-  ChannelLabel.Top := QrImage.Top + ScaleY(10);
+  ChannelLabel.Top := QrPanel.Top + ScaleY(10);
   ChannelLabel.Height := QrSize;
   ChannelLabel.Caption :=
     'Подпишитесь на Telegram-канал @stich_lab — там новости и обновления «Доступа».' + #13#10 + #13#10 +
     'Наведите камеру телефона на QR-код или откройте ссылку t.me/stich_lab.';
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID = wpFinished then
+  begin
+    WizardForm.RunList.Height := QrPanel.Top - WizardForm.RunList.Top - ScaleY(8);
+    QrPanel.BringToFront;
+    ChannelLabel.BringToFront;
+  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
