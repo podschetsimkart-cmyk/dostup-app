@@ -812,14 +812,17 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               if (content.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12, right: 8),
-                  child: Text(translate(content),
+                  child: Text(
+                      content == 'install_tip'
+                          ? 'Доступ запущен без установки. Установите его, чтобы подключение работало после перезагрузки и в окнах администратора.'
+                          : translate(content),
                       style: DS.body(context).copyWith(fontSize: 13)),
                 ),
               if (btnText.isNotEmpty)
                 SizedBox(
                   height: 32,
                   width: double.infinity,
-                  child: ElevatedButton(
+                  child: OutlinedButton(
                     onPressed: onPressed,
                     child: Text(translate(btnText)),
                   ),

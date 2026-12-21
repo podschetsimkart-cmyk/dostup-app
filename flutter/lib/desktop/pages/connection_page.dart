@@ -475,7 +475,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                               hintStyle: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w400,
-                                  color: DS.tertiary(context)),
+                                  color: DS.secondary(context)),
                               contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 12)),
                           controller: fieldTextEditingController,
@@ -512,18 +512,19 @@ class _ConnectionPageState extends State<ConnectionPage>
                       alignment: Alignment.topLeft,
                       child: Container(
                           decoration: BoxDecoration(
-                            boxShadow: [
+                            borderRadius: BorderRadius.circular(DS.rTile),
+                            boxShadow: const [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.3),
-                                blurRadius: 5,
-                                spreadRadius: 1,
+                                color: Color(0x26000000),
+                                blurRadius: 16,
+                                offset: Offset(0, 4),
                               ),
                             ],
                           ),
                           child: ClipRRect(
-                              borderRadius: BorderRadius.circular(5),
+                              borderRadius: BorderRadius.circular(DS.rTile),
                               child: Material(
-                                elevation: 4,
+                                elevation: 0,
                                 child: ConstrainedBox(
                                   constraints: BoxConstraints(
                                     maxHeight: maxHeight,

@@ -1,3 +1,5 @@
+import 'package:flutter_hbb/common/formatter/id_formatter.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_hbb/common/dostup_style.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -470,22 +472,32 @@ class _GeneralState extends State<_General> {
     }
 
     final isOptFixed = isOptionFixed(kCommConfKeyTheme);
+    Widget seg(String text) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Text(text, style: const TextStyle(fontSize: 13)),
+        );
     return _Card(title: 'Theme', children: [
-      _Radio<String>(context,
-          value: 'light',
-          groupValue: current,
-          label: 'Light',
-          onChanged: isOptFixed ? null : onChanged),
-      _Radio<String>(context,
-          value: 'dark',
-          groupValue: current,
-          label: 'Dark',
-          onChanged: isOptFixed ? null : onChanged),
-      _Radio<String>(context,
-          value: 'system',
-          groupValue: current,
-          label: 'Follow System',
-          onChanged: isOptFixed ? null : onChanged),
+      Row(
+        children: [
+          Expanded(child: Text('Оформление', style: DS.body(context))),
+          IgnorePointer(
+            ignoring: isOptFixed,
+            child: CupertinoSlidingSegmentedControl<String>(
+              groupValue: current,
+              backgroundColor: DS.fill(context),
+              thumbColor: DS.surface(context),
+              children: {
+                'light': seg(translate('Light')),
+                'dark': seg(translate('Dark')),
+                'system': seg('Как в системе'),
+              },
+              onValueChanged: (v) {
+                if (v != null) onChanged(v);
+              },
+            ),
+          ),
+        ],
+      ).marginOnly(left: _kCheckBoxLeftMargin + 6, top: 4, bottom: 4),
     ]);
   }
 
@@ -503,16 +515,38 @@ class _GeneralState extends State<_General> {
       }
 
       return _Card(title: 'Service', children: [
-        _Button(serviceStop.value ? 'Start' : 'Stop', () {
-          () async {
-            serviceBtnEnabled.value = false;
-            await start_service(serviceStop.value);
-            // enable the button after 1 second
-            Future.delayed(const Duration(seconds: 1), () {
-              serviceBtnEnabled.value = true;
-            });
-          }();
-        }, enabled: serviceBtnEnabled.value)
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Служба удалённого доступа', style: DS.body(context)),
+                  const SizedBox(height: 2),
+                  Text(serviceStop.value ? 'Остановлена' : 'Работает',
+                      style: DS.footnote(context).copyWith(
+                          color: serviceStop.value ? DS.red : DS.green)),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: 30,
+              child: OutlinedButton(
+                onPressed: serviceBtnEnabled.value
+                    ? () async {
+                        serviceBtnEnabled.value = false;
+                        await start_service(serviceStop.value);
+                        // enable the button after 1 second
+                        Future.delayed(const Duration(seconds: 1), () {
+                          serviceBtnEnabled.value = true;
+                        });
+                      }
+                    : null,
+                child: Text(translate(serviceStop.value ? 'Start' : 'Stop')),
+              ),
+            ),
+          ],
+        ).marginOnly(left: _kCheckBoxLeftMargin + 6, top: 4, bottom: 4),
       ]);
     });
   }
@@ -2640,7 +2674,7 @@ class _AboutState extends State<_About> {
           alignment: Alignment.topLeft,
           child: Container(
             width: _kCardFixedWidth,
-            margin: const EdgeInsets.only(left: 24, top: 24, bottom: 24),
+            margin: const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -2648,11 +2682,10 @@ class _AboutState extends State<_About> {
                     .marginOnly(bottom: 24),
                 DSGroup(
                   children: [
-                    _aboutRow(context, 'Версия', '$kDostupVersion (ядро $version)'),
                     _aboutRow(context, translate('Build Date'), buildDate),
                     if (!isWeb)
                       _aboutRow(context, translate('Fingerprint'), fingerprint),
-                    _aboutRow(context, translate('ID'), myId),
+                    _aboutRow(context, translate('ID'), formatID(myId)),
                     if (license.isNotEmpty)
                       _aboutRow(context, translate('License'), license),
                   ],
@@ -2727,7 +2760,7 @@ Widget _Card(
                   ),
                 ),
               ],
-            ).marginOnly(left: 24, top: 20),
+            ).marginOnly(left: 24, right: 24, top: 20),
           ),
         ),
       ],

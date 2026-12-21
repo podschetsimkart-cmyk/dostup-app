@@ -10,7 +10,7 @@
 // FIRST VIEWPORT: слева боковая панель 300px с карточкой «Ваш ID» и паролем; справа
 //   заголовок «Подключиться к компьютеру», поле ID 44px и синяя кнопка, ниже плитки
 //   недавних компьютеров.
-// FORM: задан владельцем (macOS Sonoma/Sequoia), без розыгрыша направлений.
+// FORM: roll waived: form pinned by owner's request (macOS Sonoma/Sequoia system apps).
 // FINISH: unreviewed and undocumented is unfinished; this build ends with the finish
 //   review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 

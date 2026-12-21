@@ -234,7 +234,7 @@ jobs:
 
       - name: Installer test
         continue-on-error: true
-        shell: powershell
+        shell: pwsh
         run: |
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
           function Save-Screen($name) {

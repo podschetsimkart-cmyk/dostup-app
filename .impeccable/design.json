@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T12:00:00Z",
+  "title": "Design System: Доступ",
+  "extensions": {
+    "colorMeta": {
+      "accent-blue": { "role": "primary", "displayName": "Системный синий", "canonical": "#007AFF", "tonalRamp": ["#001A3D", "#003272", "#004FB3", "#007AFF", "#3395FF", "#66AFFF", "#A6D0FF", "#E5F1FF"] },
+      "accent-blue-dark": { "role": "primary", "displayName": "Системный синий (тёмная тема)", "canonical": "#0A84FF", "tonalRamp": ["#021C38", "#05376E", "#0858B0", "#0A84FF", "#3D9DFF", "#70B6FF", "#A9D3FF", "#E6F2FF"] },
+      "window-light": { "role": "neutral", "displayName": "Окно, светлое", "canonical": "#F5F5F7", "tonalRamp": ["#1D1D1F", "#3A3A3C", "#636366", "#8E8E93", "#AEAEB2", "#D1D1D6", "#ECECEF", "#F5F5F7"] },
+      "window-dark": { "role": "neutral", "displayName": "Окно, тёмное", "canonical": "#1E1E1E", "tonalRamp": ["#000000", "#1C1C1E", "#1E1E1E", "#262628", "#2C2C2E", "#3A3A3C", "#48484A", "#636366"] },
+      "surface-light": { "role": "neutral", "displayName": "Поверхность карточки", "canonical": "#FFFFFF" },
+      "surface-dark": { "role": "neutral", "displayName": "Поверхность карточки (тёмная)", "canonical": "#2C2C2E" },
+      "sidebar-light": { "role": "neutral", "displayName": "Боковая панель", "canonical": "#ECECEF" },
+      "sidebar-dark": { "role": "neutral", "displayName": "Боковая панель (тёмная)", "canonical": "#262628" },
+      "label-light": { "role": "neutral", "displayName": "Основной текст", "canonical": "#1D1D1F" },
+      "label-dark": { "role": "neutral", "displayName": "Основной текст (тёмная)", "canonical": "#F5F5F7" },
+      "secondary-light": { "role": "neutral", "displayName": "Вторичный текст", "canonical": "#6E6E73" },
+      "secondary-dark": { "role": "neutral", "displayName": "Вторичный текст (тёмная)", "canonical": "#98989D" },
+      "tertiary-light": { "role": "neutral", "displayName": "Подсказка в поле", "canonical": "#AEAEB2" },
+      "tertiary-dark": { "role": "neutral", "displayName": "Подсказка в поле (тёмная)", "canonical": "#636366" },
+      "separator-light": { "role": "neutral", "displayName": "Волосяная линия", "canonical": "rgba(0,0,0,0.10)" },
+      "separator-dark": { "role": "neutral", "displayName": "Волосяная линия (тёмная)", "canonical": "rgba(255,255,255,0.14)" },
+      "hover-light": { "role": "neutral", "displayName": "Наведение", "canonical": "rgba(0,0,0,0.05)" },
+      "hover-dark": { "role": "neutral", "displayName": "Наведение (тёмная)", "canonical": "rgba(255,255,255,0.08)" },
+      "fill-light": { "role": "neutral", "displayName": "Заливка неактивного", "canonical": "rgba(118,118,128,0.08)" },
+      "fill-dark": { "role": "neutral", "displayName": "Заливка неактивного (тёмная)", "canonical": "rgba(118,118,128,0.18)" },
+      "field-dark": { "role": "neutral", "displayName": "Поле ввода (тёмная)", "canonical": "#1C1C1E" },
+      "status-green": { "role": "status", "displayName": "Принять / в сети", "canonical": "#34C759" },
+      "status-red": { "role": "status", "displayName": "Отклонить / ошибка", "canonical": "#FF3B30" },
+      "status-red-dark": { "role": "status", "displayName": "Ошибка (тёмная)", "canonical": "#FF453A" },
+      "tile-blue-top": { "role": "tertiary", "displayName": "Плитка компьютера, верх", "canonical": "#5AA2FF" },
+      "tile-blue-bottom": { "role": "tertiary", "displayName": "Плитка компьютера, низ", "canonical": "#2F7CF6" },
+      "mobile-grouped-light": { "role": "neutral", "displayName": "Фон мобильных настроек", "canonical": "#F2F2F7" },
+      "mobile-grouped-dark": { "role": "neutral", "displayName": "Фон мобильных настроек (тёмная)", "canonical": "#000000" }
+    },
+    "typographyMeta": {
+      "id-display": { "displayName": "ID-дисплей", "purpose": "Только «Ваш ID»; цифры tabular, группами по три." },
+      "large-title": { "displayName": "Large Title", "purpose": "Заголовок экрана и имя в «О программе»." },
+      "title": { "displayName": "Title", "purpose": "Имя программы в шапке боковой панели." },
+      "dialog-title": { "displayName": "Dialog Title", "purpose": "Заголовки диалогов и мобильной шапки." },
+      "headline": { "displayName": "Headline", "purpose": "Заголовок внутри карточки." },
+      "body": { "displayName": "Body", "purpose": "Строки, кнопки, текст карточек (13px в подсказках и сегментах)." },
+      "section-title": { "displayName": "Section Title", "purpose": "Серая подпись над группой." },
+      "footnote": { "displayName": "Footnote", "purpose": "Пояснения под группой, строка лицензии." }
+    },
+    "shadows": [
+      { "name": "card-light", "value": "0 1px 6px rgba(0,0,0,0.04)", "purpose": "Сгруппированная карточка, только светлая тема; в тёмной теней нет." }
+    ],
+    "motion": [
+      { "name": "hover-fade", "value": "150ms", "purpose": "Подложка наведения у кнопок-иконок и кнопки «Настройки»." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Главная кнопка",
+      "kind": "button",
+      "refersTo": "button-primary-hero",
+      "description": "Синяя кнопка действия: «Подключиться», «Установить», «Открыть канал».",
+      "html": "<button class=\"ds-btn-primary\">Подключиться</button>",
+      "css": ".ds-btn-primary { background: #007AFF; color: #fff; height: 40px; padding: 0 28px; border: none; border-radius: 8px; font: 600 15px 'Segoe UI Variable Text','Segoe UI',Roboto,Arial,sans-serif; cursor: pointer; } .ds-btn-primary:hover { background: #0A6FE6; } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(0,122,255,0.25); } .ds-btn-primary:disabled { background: rgba(118,118,128,0.08); color: rgba(0,0,0,0.26); }"
+    },
+    {
+      "name": "Вторичная кнопка",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Белая кнопка с тонкой рамкой для второстепенных действий.",
+      "html": "<button class=\"ds-btn-secondary\">Отмена</button>",
+      "css": ".ds-btn-secondary { background: #fff; color: #1D1D1F; height: 32px; padding: 0 16px; border: 1px solid rgba(0,0,0,0.15); border-radius: 8px; font: 500 14px 'Segoe UI Variable Text','Segoe UI',Roboto,Arial,sans-serif; cursor: pointer; } .ds-btn-secondary:hover { background: #F5F5F7; } .ds-btn-secondary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(0,122,255,0.25); }"
+    },
+    {
+      "name": "Кнопка-иконка",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "Серая иконка 30px, подложка при наведении; копировать, показать, обновить.",
+      "html": "<button class=\"ds-icon-btn\" title=\"Скопировать ID\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M5 15V5a2 2 0 0 1 2-2h10\"/></svg></button>",
+      "css": ".ds-icon-btn { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: #6E6E73; border: none; border-radius: 8px; cursor: pointer; transition: background 150ms, color 150ms; } .ds-icon-btn:hover { background: rgba(0,0,0,0.05); color: #1D1D1F; } .ds-icon-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(0,122,255,0.25); }"
+    },
+    {
+      "name": "Поле ID",
+      "kind": "input",
+      "refersTo": "input-id",
+      "description": "Поле чужого ID высотой 44 с иконкой компьютера.",
+      "html": "<label class=\"ds-input-id\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M2 20h20\"/></svg><input placeholder=\"ID удалённого компьютера\"></label>",
+      "css": ".ds-input-id { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; background: #fff; border: 1px solid rgba(0,0,0,0.10); border-radius: 8px; color: #6E6E73; } .ds-input-id input { flex: 1; border: none; outline: none; background: transparent; font: 500 20px 'Segoe UI Variable Text','Segoe UI',Roboto,Arial,sans-serif; letter-spacing: 0.5px; color: #1D1D1F; } .ds-input-id input::placeholder { font-size: 17px; font-weight: 400; color: #AEAEB2; } .ds-input-id:focus-within { border-color: #007AFF; box-shadow: 0 0 0 3px rgba(0,122,255,0.25); }"
+    },
+    {
+      "name": "Карточка «Ваш ID»",
+      "kind": "card",
+      "refersTo": "card-group",
+      "description": "Сигнатура: ID крупно tabular-цифрами, пароль под волосяной линией, пояснение footnote.",
+      "html": "<div class=\"ds-id-card\"><div class=\"ds-sec\">Ваш ID</div><div class=\"ds-id\">445 887 532</div><hr><div class=\"ds-sec\">Одноразовый пароль</div><div class=\"ds-pw\">••••••</div><p>Продиктуйте ID и пароль тому, кто будет подключаться к этому компьютеру.</p></div>",
+      "css": ".ds-id-card { width: 268px; background: #fff; border: 0.5px solid rgba(0,0,0,0.10); border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.04); padding: 14px 8px 14px 16px; font-family: 'Segoe UI Variable Text','Segoe UI',Roboto,Arial,sans-serif; color: #1D1D1F; } .ds-id-card .ds-sec { font: 600 13px/1.3 inherit; color: #6E6E73; } .ds-id-card .ds-id { font-size: 30px; font-weight: 600; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; margin-top: 2px; } .ds-id-card hr { border: none; border-top: 1px solid rgba(0,0,0,0.10); margin: 10px 0; } .ds-id-card .ds-pw { font-size: 20px; font-weight: 500; letter-spacing: 2px; } .ds-id-card p { font-size: 12px; line-height: 1.35; color: #6E6E73; margin: 10px 8px 0 0; }"
+    },
+    {
+      "name": "Карточка-подсказка",
+      "kind": "card",
+      "refersTo": "card-group",
+      "description": "Предупреждение или предложение: синий тон 8%, рамка синего 25%, кнопка во всю ширину.",
+      "html": "<div class=\"ds-notice\"><p>Установите «Доступ» в систему, чтобы избежать проблем с UAC.</p><button>Установить</button></div>",
+      "css": ".ds-notice { width: 236px; padding: 16px; background: #EBF4FF; border: 0.5px solid rgba(0,122,255,0.25); border-radius: 12px; font-family: 'Segoe UI Variable Text','Segoe UI',Roboto,Arial,sans-serif; } .ds-notice p { margin: 0 0 12px; font-size: 13px; line-height: 1.35; color: #1D1D1F; } .ds-notice button { width: 100%; height: 32px; background: #007AFF; color: #fff; border: none; border-radius: 8px; font-weight: 500; font-size: 14px; cursor: pointer; } .ds-notice button:hover { background: #0A6FE6; }"
+    },
+    {
+      "name": "Сегменты списка компьютеров",
+      "kind": "nav",
+      "refersTo": "segment-selected",
+      "description": "Переключатель «Недавние / Избранное / …»: выбранный — белая плашка с волосяной рамкой.",
+      "html": "<div class=\"ds-seg\"><button class=\"on\">Недавние</button><button>Избранное</button><button>Обнаруженные</button></div>",
+      "css": ".ds-seg { display: inline-flex; gap: 4px; font-family: 'Segoe UI Variable Text','Segoe UI',Roboto,Arial,sans-serif; } .ds-seg button { height: 28px; padding: 0 10px; border: 0.5px solid transparent; border-radius: 7px; background: transparent; color: #6E6E73; font-size: 13px; cursor: pointer; } .ds-seg button:hover { background: rgba(0,0,0,0.05); } .ds-seg button.on { background: #fff; border-color: rgba(0,0,0,0.10); color: #1D1D1F; font-weight: 600; } .ds-seg button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(0,122,255,0.25); }"
+    },
+    {
+      "name": "Пункт навигации настроек",
+      "kind": "nav",
+      "refersTo": "settings-nav-selected",
+      "description": "Левая колонка настроек: выбранный пункт залит синим, остальные с синей иконкой.",
+      "html": "<nav class=\"ds-snav\"><a class=\"on\">Основные</a><a>Безопасность</a><a>Сеть</a></nav>",
+      "css": ".ds-snav { display: flex; flex-direction: column; gap: 2px; width: 200px; font-family: 'Segoe UI Variable Text','Segoe UI',Roboto,Arial,sans-serif; } .ds-snav a { padding: 7px 10px; border-radius: 7px; font-size: 14px; color: #1D1D1F; cursor: pointer; } .ds-snav a:hover { background: rgba(0,0,0,0.05); } .ds-snav a.on { background: #007AFF; color: #fff; font-weight: 600; }"
+    },
+    {
+      "name": "Плитка компьютера",
+      "kind": "custom",
+      "refersTo": "tile-blue-top",
+      "description": "Одна сине-голубая плитка для всех компьютеров и аватара входящего подключения.",
+      "html": "<div class=\"ds-tile\">О</div>",
+      "css": ".ds-tile { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: linear-gradient(180deg, #5AA2FF, #2F7CF6); color: #fff; font: 600 28px 'Segoe UI Variable Text','Segoe UI',Roboto,Arial,sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Системные настройки",
+    "overview": "«Доступ» выглядит как встроенная утилита macOS Sonoma/Sequoia, перенесённая на Windows и Android: светло-серое окно, белые сгруппированные карточки, волосяные разделители, один системный синий. Главное на экране — «Ваш ID» крупными цифрами группами по три и пароль рядом: их диктуют по телефону людям, которые не технари. Всё остальное отступает: подписи серые, иконки серые до наведения, акцент только у действия.\n\nПлотность умеренная, как в настольной системной панели: боковая колонка 300px, справа крупный заголовок, поле ID и синяя кнопка. Глубина — тоном и тонкой линией, а не тенями. Две темы зеркальны по ролям, тёмная повторяет тёмную палитру Apple.",
+    "keyCharacteristics": [
+      "Один акцент — системный синий; зелёный и красный только как статус.",
+      "Сгруппированные карточки радиусом 12 с волосяной рамкой 0.5px.",
+      "Системный шрифт, без своего дисплейного шрифта; цифры ID и пароля моноширинные по ширине (tabular).",
+      "Иконки контурные и скруглённые (`*_outlined`, `*_rounded`), серые в покое.",
+      "Русские тексты интерфейса, обычный регистр, без капса."
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "Синий — единственный цвет действия. Статусные зелёный и красный не становятся фоном кнопок общего назначения: зелёный — «Принять», красный — «Отклонить/Отключить» в окне входящего подключения, и только.", "section": "colors" },
+      { "name": "The Tinted Notice Rule", "body": "Подсказка или предупреждение — это карточка с синим тоном 8% поверх поверхности и рамкой синего 25%, а не цветная плашка.", "section": "colors" },
+      { "name": "The Dictation Rule", "body": "Всё, что диктуют голосом (ID, пароль), набирается моноширинными по ширине цифрами и группами; ID — самый крупный текст в окне.", "section": "typography" },
+      { "name": "The Hairline Rule", "body": "Границы — 0.5px цвета separator; строки внутри группы делятся линией с отступом 16 слева, а не отдельными рамками.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do держать один синий акцент; второй цвет — только статус.",
+      "Do собирать новые экраны из сгруппированных карточек: подпись Section Title сверху, карточка радиусом 12, строки через волосяную линию.",
+      "Do набирать ID и пароли моноширинными по ширине цифрами и крупнее всего остального.",
+      "Do оставлять иконки серыми в покое и давать кнопкам-иконкам подсказку.",
+      "Do проверять каждый новый экран в светлой и тёмной теме."
+    ],
+    "donts": [
+      "Don't заливать карточки и подсказки сплошным цветом: подсказка — синий тон 8% с рамкой 25%.",
+      "Don't раскрашивать плитки компьютеров случайными цветами — одна сине-голубая плитка для всех.",
+      "Don't выводить рекламу, промо и чужие ссылки; единственная внешняя ссылка кроме исходников — канал @stich_lab.",
+      "Don't ставить тени в тёмной теме и тени темнее 4% на карточках в светлой.",
+      "Don't писать интерфейс капсом и с восклицательными знаками."
+    ]
+  }
+}
