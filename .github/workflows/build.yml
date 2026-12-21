@@ -162,8 +162,25 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path shots | Out-Null
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          public static class W {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+          }
+          "@
           function Save-Shot($name) {
+            $proc = Get-Process Dostup -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
             $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            if ($proc) {
+              [W]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+              Start-Sleep -Milliseconds 500
+              $r = New-Object W+RECT
+              [W]::GetWindowRect($proc.MainWindowHandle, [ref]$r) | Out-Null
+              if ($r.R -gt $r.L) { $b = New-Object System.Drawing.Rectangle $r.L, $r.T, ($r.R - $r.L), ($r.B - $r.T) }
+            }
             $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
             $g = [System.Drawing.Graphics]::FromImage($bmp)
             $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
@@ -172,13 +189,16 @@ jobs:
           }
           $cfg = "$env:APPDATA\Dostup\config"
           foreach ($theme in @('light', 'dark')) {
-            New-Item -ItemType Directory -Force -Path $cfg | Out-Null
-            Set-Content -Path "$cfg\Dostup_local.toml" -Value "[options]`ntheme = '$theme'`n" -Encoding ascii
-            $p = Start-Process -FilePath .\dostup\Dostup.exe -PassThru
-            Start-Sleep -Seconds 25
-            Save-Shot "windows-home-$theme"
-            Get-Process Dostup -ErrorAction SilentlyContinue | Stop-Process -Force
-            Start-Sleep -Seconds 3
+            foreach ($page in @('home', 'settings', 'about')) {
+              New-Item -ItemType Directory -Force -Path $cfg | Out-Null
+              Set-Content -Path "$cfg\Dostup_local.toml" -Value "[options]`ntheme = '$theme'`n" -Encoding ascii
+              $env:DOSTUP_SCREENSHOT = $page
+              $p = Start-Process -FilePath .\dostup\Dostup.exe -PassThru
+              Start-Sleep -Seconds 20
+              Save-Shot "windows-$page-$theme"
+              Get-Process Dostup -ErrorAction SilentlyContinue | Stop-Process -Force
+              Start-Sleep -Seconds 3
+            }
           }
           Get-ChildItem shots
 
@@ -211,6 +231,44 @@ jobs:
           "$ISCC" //DAppVersion=${APP_VERSION} //DPayload="$(cygpath -w "$PWD/dostup")" \
             //DAssets="$(cygpath -w "$PWD/build-installer")" //DOutDir="$(cygpath -w "$PWD/out")" res/dostup/installer.iss
           ls -la out
+
+      - name: Installer test
+        continue-on-error: true
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          function Save-Screen($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+          }
+          New-Item -ItemType Directory -Force -Path shots | Out-Null
+          $setup = Get-ChildItem out\Dostup-*-setup.exe | Select-Object -First 1
+          Start-Process -FilePath $setup.FullName
+          Start-Sleep -Seconds 8
+          $ws = New-Object -ComObject WScript.Shell
+          $null = $ws.AppActivate('Доступ')
+          Start-Sleep -Seconds 1
+          Save-Screen 'installer-welcome'
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+          Start-Sleep -Seconds 90
+          $null = $ws.AppActivate('Доступ')
+          Start-Sleep -Seconds 1
+          Save-Screen 'installer-finish'
+          Write-Host "Installed exe: $(Test-Path 'C:\Program Files\Dostup\Dostup.exe')"
+          Get-Service | Where-Object { $_.Name -like '*Dostup*' } | Format-Table -AutoSize | Out-String | Write-Host
+          Get-ChildItem "$env:PUBLIC\Desktop" | Select-Object -ExpandProperty Name | Write-Host
+
+      - name: Upload screenshots (installer)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: screenshots-installer
+          path: shots/installer-*
+          if-no-files-found: ignore
 
       - name: Upload Windows
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

@@ -2486,7 +2486,8 @@ pub fn create_symmetric_key_msg(their_pk_b: [u8; 32]) -> (Bytes, Bytes, secretbo
 
 #[inline]
 pub fn using_public_server() -> bool {
-    crate::get_custom_rendezvous_server(get_option("custom-rendezvous-server")).is_empty()
+    // Доступ: вшитый сервер — свой, а не публичный RustDesk; ограничений публичного сервера нет.
+    false
 }
 
 pub struct ThrottledInterval {

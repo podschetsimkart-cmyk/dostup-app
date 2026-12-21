@@ -187,22 +187,39 @@ class _PeersViewState extends State<_PeersView>
       child: Consumer<Peers>(builder: (context, peers, child) {
         if (peers.peers.isEmpty) {
           gFFI.peerTabModel.setCurrentTabCachedPeers([]);
+          final ev = widget.peers.loadEvent;
+          final emptyIcon = ev == LoadEvent.favorite
+              ? Icons.star_border_rounded
+              : ev == LoadEvent.lan
+                  ? Icons.wifi_find_rounded
+                  : Icons.history_rounded;
+          final emptyText = ev == LoadEvent.favorite
+              ? 'Добавьте компьютер в избранное — он появится здесь.'
+              : ev == LoadEvent.lan
+                  ? 'В локальной сети пока никого не найдено.'
+                  : ev == LoadEvent.recent
+                      ? 'Здесь появятся компьютеры, к которым вы подключались.'
+                      : translate(_emptyMessages[ev] ?? 'Empty');
+          final dark = Theme.of(context).brightness == Brightness.dark;
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  Icons.sentiment_very_dissatisfied_rounded,
-                  color: Theme.of(context).tabBarTheme.labelColor,
-                  size: 40,
-                ).paddingOnly(bottom: 10),
-                Text(
-                  translate(
-                    _emptyMessages[widget.peers.loadEvent] ?? 'Empty',
-                  ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Theme.of(context).tabBarTheme.labelColor,
+                  emptyIcon,
+                  color: dark ? const Color(0xFF636366) : const Color(0xFFAEAEB2),
+                  size: 44,
+                ).paddingOnly(bottom: 12),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 280),
+                  child: Text(
+                    emptyText,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.35,
+                      color: dark ? const Color(0xFF98989D) : const Color(0xFF6E6E73),
+                    ),
                   ),
                 ),
               ],

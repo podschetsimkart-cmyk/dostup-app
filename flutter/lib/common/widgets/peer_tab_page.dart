@@ -173,10 +173,10 @@ class _PeerTabPageState extends State<PeerTabPage>
                             vertical: 2, horizontal: 2),
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
-                          color: selected
-                              ? DS.surface(context)
-                              : (hover.value
-                                  ? DS.hover(context)
+                          color: hover.value && !selected
+                              ? DS.hover(context)
+                              : (selected
+                                  ? DS.surface(context)
                                   : Colors.transparent),
                           borderRadius: BorderRadius.circular(7),
                           border: selected

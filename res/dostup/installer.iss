@@ -53,8 +53,8 @@ Source: "{#Payload}\*"; DestDir: "{tmp}\payload"; Flags: recursesubdirs createal
 Source: "{#Assets}\qr_stich_lab.bmp"; Flags: dontcopy
 
 [Run]
-Filename: "{commonpf64}\Dostup\Dostup.exe"; Description: "Запустить «Доступ»"; Flags: postinstall nowait skipifsilent
-Filename: "https://t.me/stich_lab"; Description: "Открыть канал @stich_lab"; Flags: postinstall shellexec nowait skipifsilent
+Filename: "{commonpf64}\Dostup\Dostup.exe"; Description: "Запустить «Доступ»"; Flags: postinstall nowait skipifsilent runasoriginaluser
+Filename: "https://t.me/stich_lab"; Description: "Открыть канал @stich_lab"; Flags: postinstall shellexec nowait skipifsilent runasoriginaluser
 
 [Code]
 var

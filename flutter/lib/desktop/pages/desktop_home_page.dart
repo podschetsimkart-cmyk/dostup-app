@@ -616,7 +616,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       final isToUpdate = (isWindows || isMacOS) && bind.mainIsInstalled();
       String btnText = isToUpdate ? 'Update' : 'Download';
       GestureTapCallback onPressed = () async {
-        final Uri url = Uri.parse('https://rustdesk.com/download');
+        final Uri url = Uri.parse('https://github.com/podschetsimkart-cmyk/dostup-app/releases');
         await launchUrl(url);
       };
       if (isToUpdate) {
@@ -720,21 +720,21 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               marginTop: LinuxCards.isEmpty ? 20.0 : 5.0,
               help: 'Help',
               link: currentIsWayland
-                  ? 'https://rustdesk.com/docs/en/client/linux/#x11-required'
-                  : 'https://rustdesk.com/docs/en/client/linux/#login-screen'));
+                  ? 'https://github.com/podschetsimkart-cmyk/dostup-app'
+                  : 'https://github.com/podschetsimkart-cmyk/dostup-app'));
         }
       } else if (bind.mainCurrentIsWayland()) {
         LinuxCards.add(buildInstallCard(
             "Warning", "wayland_experiment_tip", "", () async {},
             marginTop: LinuxCards.isEmpty ? 20.0 : 5.0,
             help: 'Help',
-            link: 'https://rustdesk.com/docs/en/client/linux/#x11-required'));
+            link: 'https://github.com/podschetsimkart-cmyk/dostup-app'));
       } else if (bind.mainIsLoginWayland()) {
         LinuxCards.add(buildInstallCard("Warning",
             "Login screen using Wayland is not supported", "", () async {},
             marginTop: LinuxCards.isEmpty ? 20.0 : 5.0,
             help: 'Help',
-            link: 'https://rustdesk.com/docs/en/client/linux/#login-screen'));
+            link: 'https://github.com/podschetsimkart-cmyk/dostup-app'));
       }
       if (LinuxCards.isNotEmpty) {
         return Column(
@@ -856,6 +856,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   @override
   void initState() {
     super.initState();
+    // Снимки экрана в CI: DOSTUP_SCREENSHOT=settings|about открывает нужную страницу.
+    final shotPage = Platform.environment['DOSTUP_SCREENSHOT'];
+    if (shotPage == 'settings' || shotPage == 'about') {
+      Future.delayed(const Duration(seconds: 2), () {
+        DesktopSettingPage.switch2page(shotPage == 'about'
+            ? SettingsTabKey.about
+            : SettingsTabKey.general);
+      });
+    }
     _updateTimer = periodic_immediate(const Duration(seconds: 1), () async {
       await gFFI.serverModel.fetchID();
       final error = await bind.mainGetError();
