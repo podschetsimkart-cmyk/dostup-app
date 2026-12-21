@@ -1,3 +1,4 @@
+import 'package:flutter_hbb/common/dostup_style.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -38,7 +39,7 @@ class SettingsPage extends StatefulWidget implements PageShape {
   State<SettingsPage> createState() => _SettingsState();
 }
 
-const url = 'https://rustdesk.com/';
+const url = kStichLabUrl;
 
 enum KeepScreenOn {
   never,
@@ -292,18 +293,9 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     final outgoingOnly = bind.isOutgoingOnly();
     final incomingOnly = bind.isIncomingOnly();
     final customClientSection = CustomSettingsSection(
-        child: Column(
-      children: [
-        if (bind.isCustomClient())
-          Align(
-            alignment: Alignment.center,
-            child: loadPowered(context),
-          ),
-        Align(
-          alignment: Alignment.center,
-          child: loadLogo(),
-        )
-      ],
+        child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+      child: DostupAppHeader(coreVersion: version),
     ));
     final List<AbstractSettingsTile> enhancementsTiles = [];
     final enable2fa = bind.mainHasValid2FaSync();
@@ -734,9 +726,13 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     final hideSecuritySettings =
         bind.mainGetBuildinOption(key: kOptionHideSecuritySetting) == 'Y';
     final settings = SettingsList(
+      platform: DevicePlatform.iOS,
+      lightTheme: dostupSettingsTheme(false),
+      darkTheme: dostupSettingsTheme(true),
       sections: [
         customClientSection,
-        if (!bind.isDisableAccount())
+        // Доступ: без аккаунта — своего API-сервера нет.
+        if (bind.isDisableAccount() && !bind.isDisableAccount())
           SettingsSection(
             title: Text(translate('Account')),
             tiles: [
@@ -1060,18 +1056,12 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
           title: Text(translate("About")),
           tiles: [
             SettingsTile(
-                onPressed: (context) async {
-                  await launchUrl(Uri.parse(url));
-                },
-                title: Text('${translate('Version')}: $version'),
+                title: Text(translate('Version')),
                 value: Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text('rustdesk.com',
-                      style: TextStyle(
-                        decoration: TextDecoration.underline,
-                      )),
+                  child: Text('$kDostupVersion (ядро $version)'),
                 ),
-                leading: Icon(Icons.info)),
+                leading: Icon(Icons.info_outline)),
             SettingsTile(
                 title: Text(translate("Build Date")),
                 value: Padding(
@@ -1096,13 +1086,27 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
                   child: Text(_myId),
                 ),
                 leading: Icon(Icons.perm_identity)),
-            SettingsTile(
-              title: Text(translate("Privacy Statement")),
-              onPressed: (context) =>
-                  launchUrlString('https://rustdesk.com/privacy.html'),
-              leading: Icon(Icons.privacy_tip),
-            )
           ],
+        ),
+        CustomSettingsSection(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: DS.card(context),
+                  child: const StichLabCard(compact: true),
+                ),
+                const SizedBox(height: 12),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: DostupLicenseLine(),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );
@@ -1207,22 +1211,18 @@ void showThemeSettings(OverlayDialogManager dialogManager) async {
 void showAbout(OverlayDialogManager dialogManager) {
   dialogManager.show((setState, close, context) {
     return CustomAlertDialog(
-      title: Text(translate('About RustDesk')),
-      content: Wrap(direction: Axis.vertical, spacing: 12, children: [
-        Text('Version: $version'),
-        InkWell(
-            onTap: () async {
-              const url = 'https://rustdesk.com/';
-              await launchUrl(Uri.parse(url));
-            },
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text('rustdesk.com',
-                  style: TextStyle(
-                    decoration: TextDecoration.underline,
-                  )),
-            )),
-      ]),
+      title: Text('О программе «$kAppDisplayName»'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Версия $kDostupVersion (ядро $version)'),
+          const SizedBox(height: 16),
+          const StichLabCard(compact: true),
+          const SizedBox(height: 12),
+          const DostupLicenseLine(),
+        ],
+      ),
       actions: [],
     );
   }, clickMaskDismiss: true, backDismiss: true);
@@ -1275,7 +1275,11 @@ class __DisplayPageState extends State<_DisplayPage> {
         title: Text(translate('Display Settings')),
         centerTitle: true,
       ),
-      body: SettingsList(sections: [
+      body: SettingsList(
+          platform: DevicePlatform.iOS,
+          lightTheme: dostupSettingsTheme(false),
+          darkTheme: dostupSettingsTheme(true),
+          sections: [
         SettingsSection(
           tiles: [
             _getPopupDialogRadioEntry(
@@ -1474,5 +1478,23 @@ SettingsTile _getPopupDialogRadioEntry({
       padding: EdgeInsets.symmetric(vertical: 8),
       child: Obx(() => Text(translate(valueText.value))),
     ),
+  );
+}
+
+SettingsThemeData dostupSettingsTheme(bool dark) {
+  return SettingsThemeData(
+    settingsListBackground:
+        dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+    settingsSectionBackground:
+        dark ? const Color(0xFF1C1C1E) : Colors.white,
+    dividerColor: dark ? const Color(0x24FFFFFF) : const Color(0x1F000000),
+    titleTextColor: dark ? const Color(0xFF98989D) : const Color(0xFF6E6E73),
+    leadingIconsColor: dark ? DS.accentDark : DS.accentLight,
+    settingsTileTextColor:
+        dark ? const Color(0xFFF5F5F7) : const Color(0xFF1D1D1F),
+    trailingTextColor: dark ? const Color(0xFF98989D) : const Color(0xFF8E8E93),
+    tileDescriptionTextColor:
+        dark ? const Color(0xFF98989D) : const Color(0xFF6E6E73),
+    tileHighlightColor: dark ? const Color(0x14FFFFFF) : const Color(0x0D000000),
   );
 }

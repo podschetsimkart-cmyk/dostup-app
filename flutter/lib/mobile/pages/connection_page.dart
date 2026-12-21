@@ -230,14 +230,16 @@ class _ConnectionPageState extends State<ConnectionPage> {
                         onChanged: (String text) {
                           _idController.id = text;
                         },
-                        style: const TextStyle(
-                          fontFamily: 'WorkSans',
-                          fontWeight: FontWeight.bold,
-                          fontSize: 30,
-                          color: MyTheme.idColor,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 26,
+                          letterSpacing: 0.5,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFFF5F5F7)
+                              : const Color(0xFF1D1D1F),
                         ),
                         decoration: InputDecoration(
-                          labelText: translate('Remote ID'),
+                          labelText: 'ID удалённого устройства',
                           // hintText: 'Enter your remote ID',
                           border: InputBorder.none,
                           helperStyle: const TextStyle(

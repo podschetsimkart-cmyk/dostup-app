@@ -100,7 +100,7 @@ begin
   if CurStep = ssPostInstall then
   begin
     WizardForm.StatusLabel.Caption := 'Настраиваем службу «Доступ»…';
-    if not Exec(ExpandConstant('{tmp}\payload\Dostup.exe'), '--silent-install', ExpandConstant('{tmp}\payload'),
+    if not Exec(ExpandConstant('{tmp}\payload\Dostup.exe'), '--silent-install printer=0', ExpandConstant('{tmp}\payload'),
                 SW_HIDE, ewWaitUntilTerminated, ResultCode) then
       InstallError := SysErrorMessage(ResultCode)
     else if not FileExists(ExpandConstant('{commonpf64}\Dostup\Dostup.exe')) then

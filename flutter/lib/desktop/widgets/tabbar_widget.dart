@@ -1471,27 +1471,27 @@ class TabbarTheme extends ThemeExtension<TabbarTheme> {
 
   static const light = TabbarTheme(
       selectedTabIconColor: MyTheme.accent,
-      unSelectedTabIconColor: Color.fromARGB(255, 162, 203, 241),
-      selectedTextColor: Colors.black,
-      unSelectedTextColor: Color.fromARGB(255, 112, 112, 112),
-      selectedIconColor: Color.fromARGB(255, 26, 26, 26),
-      unSelectedIconColor: Color.fromARGB(255, 96, 96, 96),
-      dividerColor: Color.fromARGB(255, 238, 238, 238),
-      hoverColor: Colors.white54,
-      closeHoverColor: Colors.white,
-      selectedTabBackgroundColor: Colors.white54);
+      unSelectedTabIconColor: Color(0xFF8E8E93),
+      selectedTextColor: Color(0xFF1D1D1F),
+      unSelectedTextColor: Color(0xFF6E6E73),
+      selectedIconColor: Color(0xFF1D1D1F),
+      unSelectedIconColor: Color(0xFF6E6E73),
+      dividerColor: Color(0x1A000000),
+      hoverColor: Color(0x0D000000),
+      closeHoverColor: Color(0x1A000000),
+      selectedTabBackgroundColor: Color(0xFFFFFFFF));
 
   static const dark = TabbarTheme(
-      selectedTabIconColor: MyTheme.accent,
-      unSelectedTabIconColor: Color.fromARGB(255, 30, 65, 98),
-      selectedTextColor: Colors.white,
-      unSelectedTextColor: Color.fromARGB(255, 192, 192, 192),
-      selectedIconColor: Color.fromARGB(255, 192, 192, 192),
-      unSelectedIconColor: Color.fromARGB(255, 255, 255, 255),
-      dividerColor: Color.fromARGB(255, 64, 64, 64),
-      hoverColor: Colors.black26,
-      closeHoverColor: Colors.black,
-      selectedTabBackgroundColor: Colors.black26);
+      selectedTabIconColor: Color(0xFF0A84FF),
+      unSelectedTabIconColor: Color(0xFF8E8E93),
+      selectedTextColor: Color(0xFFF5F5F7),
+      unSelectedTextColor: Color(0xFF98989D),
+      selectedIconColor: Color(0xFFF5F5F7),
+      unSelectedIconColor: Color(0xFF98989D),
+      dividerColor: Color(0x24FFFFFF),
+      hoverColor: Color(0x14FFFFFF),
+      closeHoverColor: Color(0x29FFFFFF),
+      selectedTabBackgroundColor: Color(0xFF2C2C2E));
 
   @override
   ThemeExtension<TabbarTheme> copyWith({

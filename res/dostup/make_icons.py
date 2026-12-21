@@ -94,6 +94,7 @@ def main():
     big = render(1024, inset=icon_inset)
     big.save(p("res", "icon.png"))
     big.save(p("res", "mac-icon.png"))
+    render(512, inset=icon_inset).save(p("flutter", "assets", "icon.png"))
     for sz, name in [(32, "32x32.png"), (64, "64x64.png"), (128, "128x128.png"), (256, "128x128@2x.png")]:
         render(sz, inset=icon_inset).save(p("res", name))
     ico_sizes = [(16, 16), (20, 20), (24, 24), (32, 32), (40, 40), (48, 48), (64, 64), (128, 128), (256, 256)]

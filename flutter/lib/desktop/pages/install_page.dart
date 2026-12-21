@@ -1,3 +1,4 @@
+import 'package:flutter_hbb/common/dostup_style.dart';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
@@ -84,7 +85,7 @@ class _InstallPageBodyState extends State<_InstallPageBody>
     final installOptions = jsonDecode(bind.installInstallOptions());
     startmenu.value = installOptions['STARTMENUSHORTCUTS'] != '0';
     desktopicon.value = installOptions['DESKTOPSHORTCUTS'] != '0';
-    printer.value = installOptions['PRINTER'] == '1';
+    printer.value = false; // Доступ: драйвер принтера не поставляется
   }
 
   Future<void> _loadPrinterStatus() async {
@@ -94,7 +95,7 @@ class _InstallPageBodyState extends State<_InstallPageBody>
       final status = await bind
           .mainGetCommon(key: 'is-printer-installed')
           .timeout(_printerStatusTimeout);
-      printer.value = status == 'true';
+      printer.value = false;
       if (status != 'true' && status != 'false') {
         debugPrint('Failed to check printer installation status: $status');
       }
@@ -211,15 +212,12 @@ class _InstallPageBodyState extends State<_InstallPageBody>
                   .marginOnly(bottom: 7),
               Option(desktopicon, label: 'Create desktop icon')
                   .marginOnly(bottom: 7),
-              Option(printer, label: 'Install {$appName} Printer'),
               Container(
                   padding: EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isDarkTheme
-                        ? Color.fromARGB(135, 87, 87, 90)
-                        : Colors.grey[100],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey),
+                    color: DS.surface(context),
+                    borderRadius: BorderRadius.circular(DS.rCard),
+                    border: Border.all(color: DS.separator(context)),
                   ),
                   child: Row(
                     children: [
@@ -233,9 +231,9 @@ class _InstallPageBodyState extends State<_InstallPageBody>
                           InkWell(
                             hoverColor: Colors.transparent,
                             onTap: () => launchUrlString(
-                                'https://rustdesk.com/privacy.html'),
+                                '$kDostupSourceUrl/blob/main/LICENCE'),
                             child: Tooltip(
-                              message: 'https://rustdesk.com/privacy.html',
+                              message: '$kDostupSourceUrl/blob/main/LICENCE',
                               child: Row(children: [
                                 Icon(Icons.launch_outlined, size: 16)
                                     .marginOnly(right: 5),

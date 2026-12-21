@@ -1,3 +1,4 @@
+import 'package:flutter_hbb/common/dostup_style.dart';
 import 'dart:ui' as ui;
 
 import 'package:bot_toast/bot_toast.dart';
@@ -166,13 +167,46 @@ class _PeerTabPageState extends State<PeerTabPage>
                     message: model.tabTooltip(t),
                     onTriggered: isMobile ? mobileShowTabVisibilityMenu : null,
                     child: InkWell(
+                      borderRadius: BorderRadius.circular(7),
                       child: Container(
-                        decoration: (hover.value
-                            ? (selected ? decoBorder : deco)
-                            : (selected ? decoBorder : null)),
-                        child: Icon(model.tabIcon(t), color: color)
-                            .paddingSymmetric(horizontal: 4),
-                      ).paddingSymmetric(horizontal: 4),
+                        margin: const EdgeInsets.symmetric(
+                            vertical: 2, horizontal: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? DS.surface(context)
+                              : (hover.value
+                                  ? DS.hover(context)
+                                  : Colors.transparent),
+                          borderRadius: BorderRadius.circular(7),
+                          border: selected
+                              ? Border.all(
+                                  color: DS.separator(context), width: 0.5)
+                              : null,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(model.tabIcon(t),
+                                size: 16,
+                                color: selected
+                                    ? DS.accent(context)
+                                    : DS.secondary(context)),
+                            if (selected || isDesktop || isWebDesktop) ...[
+                              const SizedBox(width: 6),
+                              Text(model.tabTooltip(t),
+                                  style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: selected
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                      color: selected
+                                          ? DS.label(context)
+                                          : DS.secondary(context))),
+                            ],
+                          ],
+                        ),
+                      ),
                       onTap: isOptionFixed(kOptionPeerTabIndex)
                           ? null
                           : () async {

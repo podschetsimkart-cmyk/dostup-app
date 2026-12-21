@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
+import 'package:flutter_hbb/common/dostup_style.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
@@ -51,6 +52,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   bool isCardClosed = false;
 
   final RxBool _editHover = false.obs;
+  final RxBool _pwdVisible = false.obs;
   final RxBool _block = false.obs;
 
   final GlobalKey _childKey = GlobalKey();
@@ -80,18 +82,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final isOutgoingOnly = bind.isOutgoingOnly();
     final children = <Widget>[
       if (!isOutgoingOnly) buildPresetPasswordWarning(),
-      if (bind.isCustomClient())
-        Align(
-          alignment: Alignment.center,
-          child: loadPowered(context),
+      _buildBrandHeader(context),
+      if (!isOutgoingOnly) _buildMyDeviceCard(context),
+      if (isOutgoingOnly)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+          child: Text(translate("outgoing_only_desk_tip"),
+              style: DS.footnote(context)),
         ),
-      Align(
-        alignment: Alignment.center,
-        child: loadLogo(),
-      ),
-      buildTip(context),
-      if (!isOutgoingOnly) buildIDBoard(context),
-      if (!isOutgoingOnly) buildPasswordBoard(context),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -111,6 +109,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         },
       ),
     ];
+    if (!isOutgoingOnly && !bind.isDisableSettings()) {
+      children.add(const SizedBox(height: 56));
+    }
     if (isIncomingOnly) {
       children.addAll([
         Divider(),
@@ -129,8 +130,17 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : 200.0,
-        color: Theme.of(context).colorScheme.background,
+        width: isIncomingOnly ? 300.0 : 300.0,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              DS.sidebar(context),
+              Color.alphaBlend(DS.hover(context), DS.sidebar(context)),
+            ],
+          ),
+        ),
         child: Stack(
           children: [
             Column(
@@ -145,6 +155,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 Expanded(child: Container())
               ],
             ),
+            if (!isOutgoingOnly && !bind.isDisableSettings())
+              Positioned(
+                bottom: 12,
+                left: 12,
+                child: _SidebarSettingsButton(
+                    onTap: () => DesktopTabPage.onAddSetting()),
+              ),
             if (isOutgoingOnly)
               Positioned(
                 bottom: 6,
@@ -176,6 +193,159 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         ),
       ),
     );
+  }
+
+  Widget _buildBrandHeader(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(7),
+            child: Image.asset('assets/icon.png',
+                width: 28,
+                height: 28,
+                errorBuilder: (_, __, ___) => const SizedBox(width: 28)),
+          ),
+          const SizedBox(width: 10),
+          Text(kAppDisplayName, style: DS.title(context)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMyDeviceCard(BuildContext context) {
+    return Consumer<ServerModel>(builder: (context, model, child) {
+      final showOneTime = model.approveMode != 'click' &&
+          model.verificationMethod != kUsePermanentPassword;
+      return Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+        decoration: DS.card(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Ваш ID', style: DS.sectionTitle(context)),
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                Expanded(
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: model.serverId,
+                    builder: (context, value, _) => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: SelectableText(
+                        value.text,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
+                          color: DS.label(context),
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                DSIconButton(
+                  icon: Icons.copy_rounded,
+                  tooltip: 'Скопировать ID',
+                  onPressed: () {
+                    dsCopy(model.serverId.text.replaceAll(' ', ''));
+                    showToast(translate("Copied"));
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Divider(height: 1, color: DS.separator(context)),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                    child: Text(
+                        showOneTime ? 'Одноразовый пароль' : 'Пароль',
+                        style: DS.sectionTitle(context))),
+                if (!bind.isDisableSettings())
+                  DSIconButton(
+                    icon: Icons.edit_outlined,
+                    tooltip: translate('Change Password'),
+                    size: 26,
+                    onPressed: () =>
+                        DesktopSettingPage.switch2page(SettingsTabKey.safety),
+                  ),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: Obx(() {
+                    final visible = _pwdVisible.value;
+                    return ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: model.serverPasswd,
+                        builder: (context, value, _) => Text(
+                          !showOneTime
+                              ? 'Постоянный, задаётся в настройках'
+                              : (visible
+                                  ? value.text
+                                  : '•' * (value.text.isEmpty ? 6 : value.text.length)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: !showOneTime
+                              ? DS.footnote(context)
+                              : TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: visible ? 1.0 : 2.0,
+                                  color: DS.label(context),
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
+                                ),
+                        ),
+                      );
+                  }),
+                ),
+                if (showOneTime)
+                  Obx(() => DSIconButton(
+                        icon: _pwdVisible.value
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        tooltip: _pwdVisible.value
+                            ? 'Скрыть пароль'
+                            : 'Показать пароль',
+                        onPressed: () => _pwdVisible.toggle(),
+                      )),
+                if (showOneTime)
+                  DSIconButton(
+                    icon: Icons.refresh_rounded,
+                    tooltip: translate('Refresh Password'),
+                    onPressed: () => bind.mainUpdateTemporaryPassword(),
+                  ),
+                if (showOneTime)
+                  DSIconButton(
+                    icon: Icons.copy_rounded,
+                    tooltip: 'Скопировать пароль',
+                    onPressed: () {
+                      dsCopy(model.serverPasswd.text);
+                      showToast(translate("Copied"));
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(
+                  'Продиктуйте ID и пароль тому, кто будет подключаться к этому компьютеру.',
+                  style: DS.footnote(context)),
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   buildRightPane(BuildContext context) {
@@ -618,94 +788,64 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       }
     }
 
+    final accent = DS.accent(context);
     return Stack(
       children: [
         Container(
           margin: EdgeInsets.fromLTRB(
-              0, marginTop, 0, bind.isIncomingOnly() ? marginTop : 0),
-          child: Container(
-              decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  Color.fromARGB(255, 226, 66, 188),
-                  Color.fromARGB(255, 244, 114, 124),
-                ],
-              )),
-              padding: EdgeInsets.all(20),
-              child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: (title.isNotEmpty
-                          ? <Widget>[
-                              Center(
-                                  child: Text(
-                                translate(title),
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15),
-                              ).marginOnly(bottom: 6)),
-                            ]
-                          : <Widget>[]) +
-                      <Widget>[
-                        if (content.isNotEmpty)
-                          Text(
-                            translate(content),
-                            style: TextStyle(
-                                height: 1.5,
-                                color: Colors.white,
-                                fontWeight: FontWeight.normal,
-                                fontSize: 13),
-                          ).marginOnly(bottom: 20)
-                      ] +
-                      (btnText.isNotEmpty
-                          ? <Widget>[
-                              Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    FixedWidthButton(
-                                      width: 150,
-                                      padding: 8,
-                                      isOutline: true,
-                                      text: translate(btnText),
-                                      textColor: Colors.white,
-                                      borderColor: Colors.white,
-                                      textSize: 20,
-                                      radius: 10,
-                                      onTap: onPressed,
-                                    )
-                                  ])
-                            ]
-                          : <Widget>[]) +
-                      (help != null
-                          ? <Widget>[
-                              Center(
-                                  child: InkWell(
-                                      onTap: () async =>
-                                          await launchUrl(Uri.parse(link!)),
-                                      child: Text(
-                                        translate(help),
-                                        style: TextStyle(
-                                            decoration:
-                                                TextDecoration.underline,
-                                            color: Colors.white,
-                                            fontSize: 12),
-                                      )).marginOnly(top: 6)),
-                            ]
-                          : <Widget>[]))),
+              16, marginTop - 4, 16, bind.isIncomingOnly() ? marginTop : 0),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(accent.withOpacity(0.08), DS.surface(context)),
+            borderRadius: BorderRadius.circular(DS.rCard),
+            border: Border.all(color: accent.withOpacity(0.25), width: 0.5),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (title.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6, right: 24),
+                  child: Text(translate(title), style: DS.headline(context)),
+                ),
+              if (content.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12, right: 8),
+                  child: Text(translate(content),
+                      style: DS.body(context).copyWith(fontSize: 13)),
+                ),
+              if (btnText.isNotEmpty)
+                SizedBox(
+                  height: 32,
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: onPressed,
+                    child: Text(translate(btnText)),
+                  ),
+                ),
+              if (help != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: InkWell(
+                    onTap: () async => await launchUrl(Uri.parse(link!)),
+                    child: Text(
+                      translate(help),
+                      style: DS.footnote(context).copyWith(color: accent),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
         if (closeButton != null && closeButton == true)
           Positioned(
-            top: 18,
-            right: 0,
-            child: IconButton(
-              icon: Icon(
-                Icons.close,
-                color: Colors.white,
-                size: 20,
-              ),
+            top: marginTop + 2,
+            right: 20,
+            child: DSIconButton(
+              icon: Icons.close_rounded,
+              tooltip: translate('Close'),
+              size: 24,
               onPressed: closeCard,
             ),
           ),
@@ -1141,4 +1281,47 @@ void setPasswordDialog({VoidCallback? notEmptyCallback}) async {
       onCancel: close,
     );
   });
+}
+
+class _SidebarSettingsButton extends StatefulWidget {
+  final VoidCallback onTap;
+  const _SidebarSettingsButton({Key? key, required this.onTap})
+      : super(key: key);
+
+  @override
+  State<_SidebarSettingsButton> createState() => _SidebarSettingsButtonState();
+}
+
+class _SidebarSettingsButtonState extends State<_SidebarSettingsButton> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: _hover ? DS.hover(context) : Colors.transparent,
+            borderRadius: BorderRadius.circular(DS.rControl),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.settings_outlined,
+                  size: 18, color: DS.secondary(context)),
+              const SizedBox(width: 8),
+              Text(translate('Settings'),
+                  style: DS.body(context).copyWith(fontSize: 13)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

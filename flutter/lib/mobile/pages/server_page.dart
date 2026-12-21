@@ -1,3 +1,4 @@
+import 'package:flutter_hbb/common/dostup_style.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -317,8 +318,8 @@ class ScamWarningDialogState extends State<ScamWarningDialog> {
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
                 colors: [
-                  Color(0xffe242bc),
-                  Color(0xfff4727c),
+                  Color(0xff5aa2ff),
+                  Color(0xff2f7cf6),
                 ],
               ),
             ),
@@ -465,14 +466,17 @@ class ServerInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     final serverModel = Provider.of<ServerModel>(context);
 
-    const Color colorPositive = Colors.green;
-    const Color colorNegative = Colors.red;
+    const Color colorPositive = DS.green;
+    const Color colorNegative = DS.red;
     const double iconMarginRight = 15;
-    const double iconSize = 24;
-    const TextStyle textStyleHeading = TextStyle(
-        fontSize: 16.0, fontWeight: FontWeight.bold, color: Colors.grey);
-    const TextStyle textStyleValue =
-        TextStyle(fontSize: 25.0, fontWeight: FontWeight.bold);
+    const double iconSize = 22;
+    final TextStyle textStyleHeading = DS.sectionTitle(context);
+    final TextStyle textStyleValue = TextStyle(
+        fontSize: 28.0,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.5,
+        color: DS.label(context),
+        fontFeatures: const [FontFeature.tabularFigures()]);
 
     void copyToClipboard(String value) {
       Clipboard.setData(ClipboardData(text: value));
@@ -510,11 +514,11 @@ class ServerInfo extends StatelessWidget {
           // ID
           children: [
             Row(children: [
-              const Icon(Icons.perm_identity,
-                      color: Colors.grey, size: iconSize)
+              Icon(Icons.perm_identity,
+                      color: DS.accent(context), size: iconSize)
                   .marginOnly(right: iconMarginRight),
               Text(
-                translate('ID'),
+                'Ваш ID',
                 style: textStyleHeading,
               )
             ]),
@@ -532,7 +536,7 @@ class ServerInfo extends StatelessWidget {
             ]).marginOnly(left: 39, bottom: 10),
             // Password
             Row(children: [
-              const Icon(Icons.lock_outline, color: Colors.grey, size: iconSize)
+              Icon(Icons.lock_outline, color: DS.accent(context), size: iconSize)
                   .marginOnly(right: iconMarginRight),
               Text(
                 translate('One-time Password'),
@@ -874,10 +878,7 @@ class PaddingCard extends StatelessWidget {
                   titleIcon?.marginOnly(right: 10) ?? const SizedBox.shrink(),
                   Expanded(
                     child: Text(title!,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
-                            ?.merge(TextStyle(fontWeight: FontWeight.bold))),
+                        style: DS.headline(context).copyWith(fontSize: 17)),
                   )
                 ],
               )));
@@ -886,9 +887,11 @@ class PaddingCard extends StatelessWidget {
         width: double.maxFinite,
         child: Card(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius: BorderRadius.circular(DS.rCard),
+            side: BorderSide(color: DS.separator(context), width: 0.5),
           ),
-          margin: const EdgeInsets.fromLTRB(12.0, 10.0, 12.0, 0),
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 0),
           child: Padding(
             padding:
                 const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),

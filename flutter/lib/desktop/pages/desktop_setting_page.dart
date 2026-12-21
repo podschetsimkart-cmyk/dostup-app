@@ -1,3 +1,4 @@
+import 'package:flutter_hbb/common/dostup_style.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -28,9 +29,9 @@ import 'package:url_launcher/url_launcher_string.dart';
 import '../../common/widgets/dialog.dart';
 import '../../common/widgets/login.dart';
 
-const double _kTabWidth = 200;
-const double _kTabHeight = 42;
-const double _kCardFixedWidth = 540;
+const double _kTabWidth = 220;
+const double _kTabHeight = 36;
+const double _kCardFixedWidth = 560;
 const double _kCardLeftMargin = 15;
 const double _kContentHMargin = 15;
 const double _kContentHSubMargin = _kContentHMargin + 33;
@@ -75,11 +76,7 @@ class DesktopSettingPage extends StatefulWidget {
         bind.mainGetBuildinOption(key: kOptionHideNetworkSetting) != 'Y')
       SettingsTabKey.network,
     if (!bind.isIncomingOnly()) SettingsTabKey.display,
-    if (!bind.isDisableAccount()) SettingsTabKey.account,
-    if (isWindows &&
-        !bind.isDisableSettings() &&
-        bind.mainGetBuildinOption(key: kOptionHideRemotePrinterSetting) != 'Y')
-      SettingsTabKey.printer,
+    // Доступ: без аккаунта (нет API-сервера) и без драйвера принтера.
     SettingsTabKey.about,
   ];
 
@@ -309,11 +306,7 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
     final settingsText = Text(
       translate('Settings'),
       textAlign: TextAlign.left,
-      style: const TextStyle(
-        color: _accentColor,
-        fontSize: _kTitleFontSize,
-        fontWeight: FontWeight.w400,
-      ),
+      style: DS.title(context),
     );
     return Row(
       children: [
@@ -355,39 +348,42 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
   Widget _listItem({required _TabInfo tab}) {
     return Obx(() {
       bool selected = tab.key == selectedTab.value;
-      return SizedBox(
+      final fg = selected ? Colors.white : DS.label(context);
+      return Container(
         width: _kTabWidth,
         height: _kTabHeight,
-        child: InkWell(
-          onTap: () {
-            if (selectedTab.value != tab.key) {
-              int index = DesktopSettingPage.tabKeys.indexOf(tab.key);
-              if (index == -1) {
-                return;
+        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+        child: Material(
+          color: selected ? DS.accent(context) : Colors.transparent,
+          borderRadius: BorderRadius.circular(7),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(7),
+            hoverColor: selected ? Colors.transparent : DS.hover(context),
+            onTap: () {
+              if (selectedTab.value != tab.key) {
+                int index = DesktopSettingPage.tabKeys.indexOf(tab.key);
+                if (index == -1) {
+                  return;
+                }
+                controller.jumpToPage(index);
               }
-              controller.jumpToPage(index);
-            }
-            selectedTab.value = tab.key;
-          },
-          child: Row(children: [
-            Container(
-              width: 4,
-              height: _kTabHeight * 0.7,
-              color: selected ? _accentColor : null,
-            ),
-            Icon(
-              selected ? tab.selected : tab.unselected,
-              color: selected ? _accentColor : null,
-              size: 20,
-            ).marginOnly(left: 13, right: 10),
-            Text(
-              translate(tab.label),
-              style: TextStyle(
-                  color: selected ? _accentColor : null,
-                  fontWeight: FontWeight.w400,
-                  fontSize: _kContentFontSize),
-            ),
-          ]),
+              selectedTab.value = tab.key;
+            },
+            child: Row(children: [
+              Icon(
+                selected ? tab.selected : tab.unselected,
+                color: selected ? Colors.white : DS.accent(context),
+                size: 18,
+              ).marginOnly(left: 10, right: 10),
+              Text(
+                translate(tab.label),
+                style: TextStyle(
+                    color: fg,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    fontSize: 14),
+              ),
+            ]),
+          ),
         ),
       );
     });
@@ -2637,78 +2633,55 @@ class _AboutState extends State<_About> {
       final buildDate = data['buildDate'].toString();
       final fingerprint = data['fingerprint'].toString();
       final myId = data['myId'].toString();
-      const linkStyle = TextStyle(decoration: TextDecoration.underline);
       final scrollController = ScrollController();
       return SingleChildScrollView(
         controller: scrollController,
-        child: _Card(title: translate('About RustDesk'), children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(
-                height: 8.0,
-              ),
-              SelectionArea(
-                  child: Text('${translate('Version')}: $version')
-                      .marginSymmetric(vertical: 4.0)),
-              SelectionArea(
-                  child: Text('${translate('Build Date')}: $buildDate')
-                      .marginSymmetric(vertical: 4.0)),
-              if (!isWeb)
-                SelectionArea(
-                    child: Text('${translate('Fingerprint')}: $fingerprint')
-                        .marginSymmetric(vertical: 4.0)),
-              SelectionArea(
-                  child: Text('${translate('ID')}: $myId')
-                      .marginSymmetric(vertical: 4.0)),
-              InkWell(
-                  onTap: () {
-                    launchUrlString('https://rustdesk.com/privacy.html');
-                  },
-                  child: Text(
-                    translate('Privacy Statement'),
-                    style: linkStyle,
-                  ).marginSymmetric(vertical: 4.0)),
-              InkWell(
-                  onTap: () {
-                    launchUrlString('https://rustdesk.com');
-                  },
-                  child: Text(
-                    translate('Website'),
-                    style: linkStyle,
-                  ).marginSymmetric(vertical: 4.0)),
-              Container(
-                decoration: const BoxDecoration(color: Color(0xFF2c8cff)),
-                padding:
-                    const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
-                child: SelectionArea(
-                    child: Row(
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Container(
+            width: _kCardFixedWidth,
+            margin: const EdgeInsets.only(left: 24, top: 24, bottom: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DostupAppHeader(coreVersion: version)
+                    .marginOnly(bottom: 24),
+                DSGroup(
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license',
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                          Text(
-                            translate('Slogan_tip'),
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white),
-                          )
-                        ],
-                      ),
-                    ),
+                    _aboutRow(context, 'Версия', '$kDostupVersion (ядро $version)'),
+                    _aboutRow(context, translate('Build Date'), buildDate),
+                    if (!isWeb)
+                      _aboutRow(context, translate('Fingerprint'), fingerprint),
+                    _aboutRow(context, translate('ID'), myId),
+                    if (license.isNotEmpty)
+                      _aboutRow(context, translate('License'), license),
                   ],
-                )),
-              ).marginSymmetric(vertical: 4.0)
-            ],
-          ).marginOnly(left: _kContentHMargin)
-        ]),
+                ),
+                DSGroup(
+                  children: [const StichLabCard()],
+                  rowPadding: const EdgeInsets.all(16),
+                ),
+                const DostupLicenseLine().marginOnly(left: 4),
+              ],
+            ),
+          ),
+        ),
       );
     });
+  }
+
+  Widget _aboutRow(BuildContext context, String title, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+            width: 140,
+            child: Text(title, style: DS.body(context).copyWith(
+                color: DS.secondary(context)))),
+        Expanded(
+            child: SelectableText(value, style: DS.body(context))),
+      ],
+    );
   }
 }
 
@@ -2721,13 +2694,14 @@ Widget _Card(
     {required String title,
     required List<Widget> children,
     List<Widget>? title_suffix}) {
-  return Row(
-    children: [
-      Flexible(
-        child: SizedBox(
-          width: _kCardFixedWidth,
-          child: Card(
+  return Builder(
+    builder: (context) => Row(
+      children: [
+        Flexible(
+          child: SizedBox(
+            width: _kCardFixedWidth,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
@@ -2735,21 +2709,29 @@ Widget _Card(
                         child: Text(
                       translate(title),
                       textAlign: TextAlign.start,
-                      style: const TextStyle(
-                        fontSize: _kTitleFontSize,
-                      ),
+                      style: DS.sectionTitle(context),
                     )),
                     ...?title_suffix
                   ],
-                ).marginOnly(left: _kContentHMargin, top: 10, bottom: 10),
-                ...children
-                    .map((e) => e.marginOnly(top: 4, right: _kContentHMargin)),
+                ).marginOnly(left: 4, bottom: 8),
+                Container(
+                  width: double.infinity,
+                  decoration: DS.card(context),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: children
+                        .map((e) =>
+                            e.marginOnly(top: 2, right: _kContentHMargin))
+                        .toList(),
+                  ),
+                ),
               ],
-            ).marginOnly(bottom: 10),
-          ).marginOnly(left: _kCardLeftMargin, top: 15),
+            ).marginOnly(left: 24, top: 20),
+          ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 }
 
@@ -2801,36 +2783,39 @@ Widget _OptionCheckBox(
 
   return GestureDetector(
     child: Obx(
-      () => Row(
-        children: [
-          Checkbox(
-                  value: ref.value,
-                  onChanged: enabled && !isOptFixed ? onChanged : null)
-              .marginOnly(right: 5),
-          Offstage(
-            offstage: !ref.value || checkedIcon == null,
-            child: checkedIcon?.marginOnly(right: 5),
-          ),
-          // Without `trailing`, keep the original Expanded(Text) layout.
-          if (trailing == null)
-            Expanded(
-                child: Text(
-              translate(label),
-              style: TextStyle(color: disabledTextColor(context, enabled)),
-            ))
-          else ...[
-            Flexible(
-              child: Text(
+      () => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 34),
+        child: Row(
+          children: [
+            Offstage(
+              offstage: !ref.value || checkedIcon == null,
+              child: checkedIcon?.marginOnly(right: 5),
+            ),
+            // Without `trailing`, keep the original Expanded(Text) layout.
+            if (trailing == null)
+              Expanded(
+                  child: Text(
                 translate(label),
                 style: TextStyle(color: disabledTextColor(context, enabled)),
+              ))
+            else ...[
+              Flexible(
+                child: Text(
+                  translate(label),
+                  style: TextStyle(color: disabledTextColor(context, enabled)),
+                ),
               ),
-            ),
-            trailing,
-            const Spacer(),
+              trailing,
+              const Spacer(),
+            ],
+            const SizedBox(width: 12),
+            DSSwitch(
+                value: ref.value,
+                onChanged: enabled && !isOptFixed ? (v) => onChanged(v) : null),
           ],
-        ],
+        ),
       ),
-    ).marginOnly(left: _kCheckBoxLeftMargin),
+    ).marginOnly(left: _kCheckBoxLeftMargin + 6),
     onTap: enabled && !isOptFixed
         ? () {
             onChanged(!ref.value);

@@ -3,7 +3,7 @@ name: Сборка «Доступ»
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, dev]
     tags: ["v*"]
     paths-ignore: ["**.md", "docs/**"]
 
@@ -26,9 +26,32 @@ jobs:
     with:
       use-cache: true
 
+  check:
+    name: Проверка Dart
+    needs: [bridge]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: bridge-artifact
+          path: ./
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Analyze
+        working-directory: flutter
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib
+
   windows:
     name: Windows x64
-    needs: [bridge]
+    needs: [bridge, check]
     runs-on: windows-2022
     steps:
       - name: Checkout
@@ -48,11 +71,10 @@ jobs:
           version: ${{ env.LLVM_VERSION }}
 
       - name: Install flutter
-        uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: "stable"
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          architecture: x64
           cache: true
 
       # https://github.com/flutter/flutter/issues/155685 — движок с исправлениями от RustDesk
@@ -196,7 +218,7 @@ jobs:
 
   android:
     name: Android arm64
-    needs: [bridge]
+    needs: [bridge, check]
     runs-on: ubuntu-24.04
     steps:
       - name: Free disk space
