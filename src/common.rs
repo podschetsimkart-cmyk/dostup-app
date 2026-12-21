@@ -1186,6 +1186,11 @@ fn process_software_update_check_response(bytes: Bytes) -> ResultType<()> {
 // Because the url is always `https://api.rustdesk.com/version/latest`.
 #[tokio::main(flavor = "current_thread")]
 pub async fn do_check_software_update() -> hbb_common::ResultType<()> {
+    // Доступ: проверка обновлений на api.rustdesk.com отключена.
+    if is_custom_client() {
+        clear_software_update_url();
+        return Ok(());
+    }
     let (request, url) =
         hbb_common::version_check_request(hbb_common::VER_TYPE_RUSTDESK_CLIENT.to_string());
     let proxy_conf = Config::get_socks();
@@ -1234,6 +1239,16 @@ pub async fn do_check_software_update() -> hbb_common::ResultType<()> {
 #[inline]
 pub fn get_app_name() -> String {
     hbb_common::config::APP_NAME.read().unwrap().clone()
+}
+
+/// Имя для людей (заголовки окон, тексты). Латинское APP_NAME — для файлов и служб.
+pub fn get_app_display_name() -> String {
+    let name = get_app_name();
+    if name == "Dostup" {
+        "Доступ".to_owned()
+    } else {
+        name
+    }
 }
 
 #[inline]
@@ -1317,7 +1332,12 @@ fn get_api_server_(api: String, custom: String) -> String {
             return format!("http://{}", s);
         }
     }
-    "https://admin.rustdesk.com".to_owned()
+    // Доступ: своего API-сервера нет, admin.rustdesk.com не используем.
+    format!(
+        "http://{}:{}",
+        config::RENDEZVOUS_SERVERS[0],
+        config::RENDEZVOUS_PORT - 2
+    )
 }
 
 #[inline]

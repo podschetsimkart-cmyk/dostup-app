@@ -131,6 +131,11 @@ pub(crate) fn is_cjk_lang(lang_or_locale: &str) -> bool {
 fn resolve_lang(saved_lang: &str, locale: &str, cjk_fallback: bool) -> String {
     let locale = locale.to_lowercase();
     let mut lang = saved_lang.to_lowercase();
+    // Доступ: интерфейс по умолчанию на русском, независимо от языка ОС.
+    let _ = &locale;
+    if lang.is_empty() || lang == "default" {
+        return "ru".to_owned();
+    }
     if cjk_fallback && is_cjk_lang(&lang) {
         return "en".to_owned();
     }
@@ -276,7 +281,7 @@ pub fn translate_locale(name: String, locale: &str) -> String {
                 && !name.starts_with("upgrade_rustdesk_server_pro")
                 && name != "powered_by_me"
             {
-                let app_name = crate::get_app_name();
+                let app_name = crate::common::get_app_display_name();
                 if !app_name.contains("RustDesk") {
                     s = s.replace("RustDesk", &app_name);
                 } else {

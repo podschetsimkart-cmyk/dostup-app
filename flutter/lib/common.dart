@@ -3060,19 +3060,22 @@ int versionCmp(String v1, String v2) {
   return bind.versionToNumber(v: v1) - bind.versionToNumber(v: v2);
 }
 
+/// Имя для людей. Латинское `Dostup` остаётся только в файлах и службах.
+const String kAppDisplayName = 'Доступ';
+
 String getWindowName({WindowType? overrideType}) {
-  final name = bind.mainGetAppNameSync();
+  final name = kAppDisplayName;
   switch (overrideType ?? kWindowType) {
     case WindowType.Main:
       return name;
     case WindowType.FileTransfer:
-      return "File Transfer - $name";
+      return "Передача файлов — $name";
     case WindowType.ViewCamera:
-      return "View Camera - $name";
+      return "Камера — $name";
     case WindowType.PortForward:
-      return "Port Forward - $name";
+      return "Перенаправление портов — $name";
     case WindowType.RemoteDesktop:
-      return "Remote Desktop - $name";
+      return "Удалённый рабочий стол — $name";
     default:
       break;
   }
